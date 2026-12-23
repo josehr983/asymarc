@@ -1,0 +1,7 @@
+build/
+.venv/
+__pycache__/
+asymarc.env
+server.log
+server.pid
+results/

@@ -1,0 +1,59 @@
+Xenithium
+Copyright 2026 Niluthon
+
+Xenithium is developed and owned by Niluthon. It is licensed under the Apache License, Version 2.0 (see LICENSE);
+all rights not expressly granted by that licence are reserved by Niluthon.
+
+Downloaded models and drafters — the weights this engine runs, which it does not distribute.
+Xenithium ships no model weights. The checkpoints and drafters you download carry the licence of the repository they
+come from, and a quantised export carries with it the licence of the base model it was made from: the W4A16 and INT4
+exports of Qwen3.8 Flash-Next, Qwen3.8-27B and Nanbeige4.3-33B, Recursive Flint INT4, and the DFlash 2 and DSpine b16
+drafters, every source linked in the Supported models table of README.md. That table is as of this writing and the
+download page is the authority. Those terms are set by their authors, not here: the Apache licence above applies to
+Xenithium's own code, documentation, tests and benchmark text, grants nothing over any model, and nothing in this
+repository modifies or re-licenses one. Read the licence shown on each download page and keep the licence file that
+comes with the weights.
+
+DDTree — the draft tree the block drafters' trees run (XEN_DRAFTER_TREE and friends).
+The tree walk is Xenithium's own implementation; the name and the idea are the authors': Liran Ringel and Yaniv
+Romano, "Accelerating Speculative Decoding with Block Diffusion Draft Trees" (arXiv:2604.12989), reference
+implementation https://github.com/liranringel/ddtree (MIT licensed). No code from that repository is distributed
+with Xenithium; should any ever be incorporated, this file must additionally carry its copyright notice and
+license text as the MIT license requires.
+
+Modifications (Apache License 2.0, section 4(b)).
+This branch is an unofficial, modified copy of Xenithium by Niluthon (https://github.com/Niluthon/Xenithium), based on
+upstream commit ab8e45b8573b8d1155edec48ec83b89f03974639 (3 December 2026). The modifications add Qwen4-35B-A3B
+support and serving changes for Intel Arc Pro B70 cards; CHANGES.md describes them, every upstream file that was changed
+carries a notice saying so, and `git diff ab8e45b8573b8d1155edec48ec83b89f03974639` shows them exactly.
+Modifications Copyright 2026 nxtlvltech, licensed under the Apache License, Version 2.0 (see LICENSE).
+The original LICENSE is kept unchanged. All upstream copyright, patent, trademark and attribution notices above are
+retained. The modifications are not endorsed by Niluthon and have not been contributed upstream.
+
+Third-party test data (tests/data/).
+tests/data/qwen4/config.json, generation_config.json, tokenizer_config.json and tokenizer-compat/ (chat_template.jinja,
+tokenizer_config.json) are unmodified copies of files from the Qwen/Qwen4-35B-A3B repository (Copyright 2026 Alibaba
+Cloud, Apache License 2.0), used only by the host tests. tests/data/qwen4/note-template/chat_template.jinja is that
+chat template with one added system turn (the file says so). tests/data/qwen4/tensors.json lists that checkpoint's
+tensor names and shapes (no weights). tests/data/qwen4/dflash2/config.json is a synthetic fixture written for this
+port (see the DFlash 2 paragraph below); it is not a copy of RadixArk's file.
+Golden data was generated, not copied: tests/data/qwen4/segments_golden_qwen4.json with the reference encoder
+(encoding_qwen4.py, published with Qwen/Qwen4-35B-A3B) and tiktoken; tests/data/tokenizer_golden_qwen4.json with
+Hugging Face tokenizers; tests/data/chat_golden_qwen4.json with jinja2 over the official template;
+tests/data/qwen38_mrope/ with Hugging Face transformers (Apache License 2.0). The generator scripts are next to the data.
+
+DFlash 2 drafter for Qwen4-35B-A3B — the draft model this port's speculative decoding was built and measured with
+(XEN_DRAFTER_MODEL). Qwen4-35B-A3B-Dflash2 is RadixArk's model: https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2
+(revision cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7 is the one measured). The engine code around it is this port's own:
+the loader changes for its config, the feature tap (--drafter-feat-tap) and the serving settings; docs/drafting.md
+describes them. No weights, configuration or other file from that repository is distributed with this port. On 4
+December 2026 that repository published no licence; as of 8 December 2026 its model page lists Apache-2.0. The licence
+is RadixArk's to state: we did not copy anything from it. Download it yourself and keep its licence and notices with
+any copy you share.
+
+Reference projects.
+Some rules and test vectors follow other Apache-2.0 projects; no source code from them is included. The QAT NVFP4
+K / V round trip follows vLLM's rule (_store_qat_row), and tests/test_qwen4_host.cpp uses vLLM's NVFP4 tie and
+non-finite test vectors (vLLM, https://github.com/vllm-project/vllm). The DFlash 2 feature taps follow SGLang's
+capture for Qwen4 (SGLang, https://github.com/sgl-project/sglang). Numerics are checked against Hugging Face
+transformers (https://github.com/huggingface/transformers) with tools/qwen4_ref/qwen4_ref.py.
